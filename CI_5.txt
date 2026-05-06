@@ -1,0 +1,27 @@
+import numpy as np
+
+# Data 
+X = np.random.rand(100, 5) 
+y = np.random.randint(0, 2, 100) 
+
+
+
+#Split 
+s = int(0.8 * len(X)) 
+Xtr, Xte = X[:s], X[s:] 
+ytr, yte = y[:s], y[s:]
+
+
+
+# AIRS (simple) 
+det = Xtr[np.random.choice(len(Xtr), 10, False)] 
+
+pred = [] 
+for x in Xte: 
+    d = np.linalg.norm(det - x, axis=1) 
+    pred.append(np.argmin(d) % 2) 
+
+
+
+# Accuracy 
+print("Accuracy:", np.mean(pred == yte))

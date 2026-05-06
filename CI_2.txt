@@ -1,0 +1,107 @@
+import random
+import numpy as np
+
+from sklearn.neural_network import MLPRegressor
+from sklearn.metrics import mean_squared_error
+
+
+
+
+# -------- 1. Dataset --------
+# (input -> output)
+
+X = np.array([
+    [10],
+    [20],
+    [30],
+    [40]
+])
+
+y = np.array([
+    15,
+    25,
+    35,
+    45
+])
+
+
+# -------- 2. Fitness Function --------
+
+def fitness(neurons, lr):
+
+    model = MLPRegressor(
+        hidden_layer_sizes=(neurons,),
+        learning_rate_init=lr,
+        max_iter=1000
+    )
+
+    model.fit(X, y)
+
+    pred = model.predict(X)
+
+    error = mean_squared_error(y, pred)
+
+    return error      # smaller error = better fitness
+
+# -------- 3. Initial Population --------
+
+population = []
+
+for i in range(4):
+
+    neurons = random.randint(2, 8)
+
+    lr = random.uniform(0.001, 0.1)
+
+    population.append((neurons, lr))
+
+
+# -------- 4. Genetic Algorithm --------
+
+for gen in range(5):
+
+    print("Generation:", gen)
+
+    # Sort population based on fitness
+    population.sort(
+        key=lambda x: fitness(x[0], x[1])
+    )
+
+    # Select best 2 solutions
+    best1 = population[0]
+    best2 = population[1]
+
+    # Crossover
+    child1 = (best1[0], best2[1])
+    child2 = (best2[0], best1[1])
+
+    # Mutation
+    child1 = (
+        child1[0] + random.randint(-1, 1),
+        child1[1]
+    )
+
+    child2 = (
+        child2[0],
+        child2[1] + random.uniform(-0.01, 0.01)
+    )
+
+    # New population
+    population = [
+        best1,
+        best2,
+        child1,
+        child2
+    ]
+
+
+
+# -------- 5. Final Result --------
+
+best = population[0]
+
+print("\nBest Parameters (neurons, learning rate):", best)
+
+
+
+

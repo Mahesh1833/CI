@@ -1,0 +1,96 @@
+import numpy as np
+import random
+
+
+
+# Define the distance matrix
+distance_matrix = np.array([
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+])
+
+
+# Parameters
+num_ants = 10
+num_iterations = 50
+evaporation_rate = 0.5
+pheromone_constant = 1.0
+heuristic_constant = 1.0
+
+
+
+# Initialize
+num_cities = len(distance_matrix)
+pheromone = np.ones((num_cities, num_cities))
+
+
+# FIX: avoid division by zero
+visibility = np.where(distance_matrix == 0, 0, 1 / distance_matrix)
+
+# ACO algorithm
+for iteration in range(num_iterations):
+    ant_routes = []
+
+    for ant in range(num_ants):   # FIXED
+        current_city = random.randint(0, num_cities - 1)
+        visited_cities = [current_city]
+        route = [current_city]
+
+        while len(visited_cities) < num_cities:   # FIXED
+            probabilities = []
+
+            for city in range(num_cities):   # FIXED
+                if city not in visited_cities:
+                    pheromone_value = pheromone[current_city][city]
+                    visibility_value = visibility[current_city][city]
+
+                    probability = (pheromone_value ** pheromone_constant) * \
+                                  (visibility_value ** heuristic_constant)
+
+                    probabilities.append((city, probability))
+
+            # Normalize probabilities
+            total = sum(p[1] for p in probabilities)
+            probs = [p[1] / total for p in probabilities]
+
+            # FIX: probabilistic selection instead of greedy
+            selected_city = random.choices(
+                [p[0] for p in probabilities], weights=probs
+            )[0]
+
+            route.append(selected_city)
+            visited_cities.append(selected_city)
+            current_city = selected_city
+
+        ant_routes.append(route)
+
+    # Update pheromone
+    delta_pheromone = np.zeros((num_cities, num_cities))
+
+    for route in ant_routes:
+        for i in range(len(route) - 1):
+            city_a = route[i]
+            city_b = route[i + 1]
+
+            delta_pheromone[city_a][city_b] += 1 / distance_matrix[city_a][city_b]
+            delta_pheromone[city_b][city_a] += 1 / distance_matrix[city_a][city_b]
+
+    pheromone = (1 - evaporation_rate) * pheromone + delta_pheromone
+
+
+# Find best route
+def route_distance(route):
+    return sum(distance_matrix[route[i]][route[(i + 1) % num_cities]]
+               for i in range(num_cities))
+
+
+# FIX: use min instead of argmax
+best_route = min(ant_routes, key=route_distance)
+shortest_distance = route_distance(best_route)
+
+print("Best route:", best_route)
+print("Shortest distance:", shortest_distance)
+
+
